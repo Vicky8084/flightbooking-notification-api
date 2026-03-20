@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airline Approved - AirNova</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            line-height: 1.6;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            padding: 35px 30px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 42px;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        .success-badge {
+            display: inline-block;
+            background: white;
+            color: #28a745;
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+        .content {
+            padding: 35px 30px;
+        }
+        h2 {
+            color: #28a745;
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+        .congrats-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            color: #155724;
+        }
+        .info-card {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .info-row {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .info-label {
+            width: 130px;
+            font-weight: 700;
+            color: #555;
+        }
+        .info-value {
+            flex: 1;
+            color: #333;
+        }
+        .btn-dashboard {
+            display: inline-block;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            padding: 25px;
+            background: #f8f9fa;
+            color: #888;
+            font-size: 13px;
+        }
+        @media only screen and (max-width: 480px) {
+            .info-row {
+                flex-direction: column;
+            }
+            .info-label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <div class="header">
+        <div class="logo">✈️ AirNova</div>
+        <div class="success-badge">✅ APPROVED</div>
+    </div>
+
+    <div class="content">
+        <h2>Congratulations! 🎉</h2>
+
+        <div class="congrats-box">
+            <strong>Your airline has been approved!</strong><br>
+            You can now start managing your flights and services on AirNova.
+        </div>
+
+        <!-- Airline Details -->
+        <div class="info-card">
+            <h3 style="color: #28a745; margin-bottom: 15px;">✈️ Airline Information</h3>
+            <div class="info-row">
+                <div class="info-label">Airline Name:</div>
+                <div class="info-value" th:text="${airlineName}">Air India</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Airline Code:</div>
+                <div class="info-value" th:text="${airlineCode}">AI</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Registration Number:</div>
+                <div class="info-value" th:text="${registrationNumber}">ABC123456</div>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <a th:href="${dashboardUrl}" class="btn-dashboard">🚀 Go to Airline Dashboard</a>
+        </div>
+
+        <p style="color: #666; font-size: 14px; text-align: center; margin-top: 20px;">
+            You can now create flights, manage seats, and view bookings.<br>
+            Welcome to the AirNova family!
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 AirNova. All rights reserved.</p>
+        <p>For support, contact us at support@airnova.com</p>
+    </div>
+</div>
+</body>
+</html>

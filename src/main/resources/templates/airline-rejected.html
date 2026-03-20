@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airline Registration Update - AirNova</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            line-height: 1.6;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            padding: 35px 30px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 42px;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        .reject-badge {
+            display: inline-block;
+            background: white;
+            color: #dc3545;
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+        .content {
+            padding: 35px 30px;
+        }
+        h2 {
+            color: #dc3545;
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+        .reject-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            color: #721c24;
+        }
+        .reason-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #dc3545;
+        }
+        .reason-text {
+            font-size: 16px;
+            color: #333;
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        .btn-retry {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            padding: 25px;
+            background: #f8f9fa;
+            color: #888;
+            font-size: 13px;
+        }
+        @media only screen and (max-width: 480px) {
+            .btn-retry {
+                display: block;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <div class="header">
+        <div class="logo">✈️ AirNova</div>
+        <div class="reject-badge">❌ REJECTED</div>
+    </div>
+
+    <div class="content">
+        <h2>Registration Update</h2>
+
+        <div class="reject-box">
+            <strong>We regret to inform you</strong> that your airline registration has been rejected.
+        </div>
+
+        <!-- Airline Details -->
+        <div class="reason-card">
+            <h3 style="color: #dc3545; margin-bottom: 10px;">📋 Airline Information</h3>
+            <div class="info-row" style="padding: 5px 0;">
+                <strong>Airline Name:</strong> <span th:text="${airlineName}">Air India</span>
+            </div>
+            <div class="info-row" style="padding: 5px 0;">
+                <strong>Airline Code:</strong> <span th:text="${airlineCode}">AI</span>
+            </div>
+        </div>
+
+        <!-- Rejection Reason -->
+        <div class="reason-card">
+            <h3 style="color: #dc3545; margin-bottom: 10px;">📝 Rejection Reason</h3>
+            <div class="reason-text" th:text="${rejectionReason}">
+                The provided documents were incomplete. Please submit complete registration documents.
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <a th:href="${registerUrl}" class="btn-retry">🔄 Try Registering Again</a>
+        </div>
+
+        <p style="color: #666; font-size: 14px; text-align: center; margin-top: 20px;">
+            If you have questions, please contact our support team.<br>
+            We're happy to help you with the registration process.
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 AirNova. All rights reserved.</p>
+        <p>Support: support@airnova.com</p>
+    </div>
+</div>
+</body>
+</html>

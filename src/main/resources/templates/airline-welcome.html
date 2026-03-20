@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airline Registration - AirNova</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            line-height: 1.6;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: rgba(0,0,0,0.1);
+            padding: 40px 30px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .logo {
+            font-size: 48px;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .status-badge {
+            display: inline-block;
+            background: #f1c40f;
+            color: #2c3e50;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+        .content {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 30px 30px 0 0;
+            margin-top: -20px;
+        }
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        h1 span {
+            color: #e67e22;
+        }
+        .greeting {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .info-card {
+            background: #fff8e7;
+            border-left: 4px solid #f39c12;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+        }
+        .info-card h3 {
+            color: #e67e22;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .info-row {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0e6d2;
+        }
+        .info-label {
+            width: 120px;
+            font-weight: 600;
+            color: #555;
+        }
+        .info-value {
+            flex: 1;
+            color: #333;
+        }
+        .pending-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .pending-notice h4 {
+            margin-bottom: 10px;
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 20px 5px 10px;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        .footer {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            color: #888;
+            font-size: 14px;
+        }
+        @media only screen and (max-width: 480px) {
+            .email-container {
+                margin: 10px;
+            }
+            .header {
+                padding: 30px 20px;
+            }
+            .logo {
+                font-size: 36px;
+            }
+            .content {
+                padding: 30px 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .info-row {
+                flex-direction: column;
+            }
+            .info-label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <div class="header">
+        <div class="logo">✈️ AirNova</div>
+        <div class="status-badge">⏳ PENDING APPROVAL</div>
+    </div>
+
+    <div class="content">
+        <h1>Welcome, <span th:text="${adminName}">Airline Admin</span>! 🛩️</h1>
+
+        <div class="greeting">
+            Thank you for registering your airline with AirNova. Your application is currently under review.
+        </div>
+
+        <!-- Airline Details Section -->
+        <div class="info-card">
+            <h3>✈️ Airline Information</h3>
+            <div class="info-row">
+                <div class="info-label">Airline Name:</div>
+                <div class="info-value" th:text="${airlineName}">Air India</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Airline Code:</div>
+                <div class="info-value" th:text="${airlineCode}">AI</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Registration Number:</div>
+                <div class="info-value" th:text="${registrationNumber}">ABC123456</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Contact Email:</div>
+                <div class="info-value" th:text="${contactEmail}">contact@airline.com</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Contact Phone:</div>
+                <div class="info-value" th:text="${contactPhone}">+91 9876543210</div>
+            </div>
+            <div class="info-row" th:if="${website}">
+                <div class="info-label">Website:</div>
+                <div class="info-value" th:text="${website}">www.airline.com</div>
+            </div>
+            <div class="info-row" th:if="${address}">
+                <div class="info-label">Address:</div>
+                <div class="info-value" th:text="${address}">Mumbai, India</div>
+            </div>
+        </div>
+
+        <!-- Admin Details Section -->
+        <div class="info-card">
+            <h3>👤 Admin Information</h3>
+            <div class="info-row">
+                <div class="info-label">Full Name:</div>
+                <div class="info-value" th:text="${adminFullName}">Rajesh Kumar</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value" th:text="${adminEmail}">admin@airline.com</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Phone:</div>
+                <div class="info-value" th:text="${adminPhone}">+91 9876543210</div>
+            </div>
+            <div class="info-row" th:if="${designation}">
+                <div class="info-label">Designation:</div>
+                <div class="info-value" th:text="${designation}">CEO</div>
+            </div>
+            <div class="info-row" th:if="${department}">
+                <div class="info-label">Department:</div>
+                <div class="info-value" th:text="${department}">Operations</div>
+            </div>
+        </div>
+
+        <!-- Pending Status Notice -->
+        <div class="pending-notice">
+            <h4>⏳ Registration Status: PENDING</h4>
+            <p>Your airline registration is currently pending approval from our system administrator.</p>
+            <p>Once approved, you will receive a confirmation email and can start managing your flights.</p>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="http://localhost:8081/signin" class="btn">Go to Login</a>
+            <a href="http://localhost:8081" class="btn btn-secondary">Visit AirNova</a>
+        </div>
+
+        <div style="text-align: center; color: #999; font-size: 14px; margin-top: 30px;">
+            <p>📞 For any queries, contact our support team at <strong>support@airnova.com</strong></p>
+            <p>⏰ Approval typically takes 24-48 hours.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 AirNova. All rights reserved.</p>
+        <p>123 Aviation Avenue, Sky City, 400001</p>
+        <div class="social-links">
+            <a href="#" class="social-link">Facebook</a> •
+            <a href="#" class="social-link">Twitter</a> •
+            <a href="#" class="social-link">Instagram</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

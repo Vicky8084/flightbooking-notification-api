@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmed - AirNova</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        .success-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 64px;
+            color: white;
+            margin-bottom: 15px;
+        }
+        .success-header h1 {
+            color: white;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .success-header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 16px;
+        }
+        .booking-details {
+            padding: 40px 30px;
+        }
+        .pnr-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .pnr-label {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .pnr-number {
+            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin: 5px 0;
+        }
+        .flight-card {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .airline-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .route {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .airport {
+            text-align: center;
+        }
+        .airport-code {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+        .airport-city {
+            font-size: 14px;
+            color: #888;
+        }
+        .flight-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            margin: 0 20px;
+            position: relative;
+        }
+        .flight-line::before {
+            content: '✈️';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+        }
+        .time-details {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+        .time-block {
+            text-align: center;
+        }
+        .time {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        .date {
+            font-size: 13px;
+            color: #888;
+        }
+        .passenger-details {
+            background: white;
+            border: 2px dashed #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .seat-info {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .price-details {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .total-price {
+            border-top: 2px solid #e0e0e0;
+            margin-top: 10px;
+            padding-top: 15px;
+            font-weight: 700;
+            font-size: 20px;
+        }
+        .footer {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            color: #888;
+            font-size: 14px;
+        }
+        @media only screen and (max-width: 480px) {
+            .route {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .flight-line {
+                width: 100%;
+                margin: 10px 0;
+            }
+            .time-details {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <div class="success-header">
+        <div class="success-icon">✅</div>
+        <h1>Booking Confirmed!</h1>
+        <p>Your journey with AirNova is confirmed</p>
+    </div>
+
+    <div class="booking-details">
+        <div class="pnr-section">
+            <div class="pnr-label">PNR Number</div>
+            <div class="pnr-number" th:text="${pnr}">ABC123</div>
+        </div>
+
+        <div class="flight-card">
+            <div class="airline-name" th:text="${airlineName}">Air India</div>
+
+            <div class="route">
+                <div class="airport">
+                    <div class="airport-code" th:text="${sourceCode}">DEL</div>
+                    <div class="airport-city" th:text="${sourceCity}">Delhi</div>
+                </div>
+                <div class="flight-line"></div>
+                <div class="airport">
+                    <div class="airport-code" th:text="${destCode}">BOM</div>
+                    <div class="airport-city" th:text="${destCity}">Mumbai</div>
+                </div>
+            </div>
+
+            <div class="time-details">
+                <div class="time-block">
+                    <div class="time" th:text="${departureTime}">10:30 AM</div>
+                    <div class="date" th:text="${departureDate}">25 Mar 2024</div>
+                </div>
+                <div class="time-block">
+                    <div class="time" th:text="${arrivalTime}">01:30 PM</div>
+                    <div class="date" th:text="${arrivalDate}">25 Mar 2024</div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 10px;">
+                <span class="seat-info">Seat <span th:text="${seatNumber}">12A</span></span>
+            </div>
+        </div>
+
+        <div class="passenger-details" th:each="passenger : ${passengers}">
+            <strong th:text="${passenger.name}">John Doe</strong><br>
+            <span style="color: #666; font-size: 14px;" th:text="${passenger.details}">Adult, Indian</span>
+        </div>
+
+        <div class="price-details">
+            <div class="price-row">
+                <span>Base Fare</span>
+                <span th:text="${baseFare}">₹5,000</span>
+            </div>
+            <div class="price-row">
+                <span>Taxes & Fees</span>
+                <span th:text="${taxes}">₹1,200</span>
+            </div>
+            <div class="price-row total-price">
+                <span>Total Amount</span>
+                <span th:text="${totalAmount}">₹6,200</span>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="#" style="background: #667eea; color: white; text-decoration: none; padding: 15px 40px; border-radius: 50px; font-weight: 600; display: inline-block;">View Booking</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Thank you for choosing AirNova. Safe travels! ✈️</p>
+        <p style="margin-top: 10px;">For any assistance, contact us at support@airnova.com</p>
+    </div>
+</div>
+</body>
+</html>
