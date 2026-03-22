@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class OtpService {
 
-    private final StringRedisTemplate redisTemplate;  // ✅ Simple StringRedisTemplate
+    private final StringRedisTemplate redisTemplate;
     private final EmailService emailService;
 
     @Value("${otp.expiry-minutes}")
@@ -37,7 +37,7 @@ public class OtpService {
             // Generate OTP
             String otp = RandomStringUtils.randomNumeric(otpLength);
 
-            // Store in Redis as String
+            // Store in Redis (or in-memory fallback)
             String otpKey = OTP_KEY_PREFIX + request.getEmail();
             redisTemplate.opsForValue().set(otpKey, otp, otpExpiryMinutes, TimeUnit.MINUTES);
 
@@ -48,7 +48,7 @@ public class OtpService {
             // Send OTP via email
             emailService.sendOtpEmail(request.getEmail(), request.getName(), otp);
 
-            log.info("OTP generated and sent to: {}", request.getEmail());
+            log.info("✅ OTP generated and sent to: {}", request.getEmail());
 
             return ApiResponse.success(
                     "OTP sent successfully to " + request.getEmail(),
@@ -56,7 +56,7 @@ public class OtpService {
             );
 
         } catch (Exception e) {
-            log.error("Failed to generate OTP for: {}", request.getEmail(), e);
+            log.error("❌ Failed to generate OTP for: {}", request.getEmail(), e);
             throw new CustomExceptions.OtpGenerationException(
                     "Failed to generate OTP: " + e.getMessage()
             );
@@ -67,7 +67,7 @@ public class OtpService {
         String otpKey = OTP_KEY_PREFIX + request.getEmail();
         String attemptsKey = ATTEMPTS_KEY_PREFIX + request.getEmail();
 
-        // Check attempts (stored as String, convert to Integer)
+        // Check attempts
         String attemptsStr = redisTemplate.opsForValue().get(attemptsKey);
         int attempts = attemptsStr != null ? Integer.parseInt(attemptsStr) : 0;
 
@@ -96,11 +96,11 @@ public class OtpService {
             );
         }
 
-        // OTP verified - delete from Redis
+        // OTP verified - delete from storage
         redisTemplate.delete(otpKey);
         redisTemplate.delete(attemptsKey);
 
-        log.info("OTP verified successfully for: {}", request.getEmail());
+        log.info("✅ OTP verified successfully for: {}", request.getEmail());
 
         return ApiResponse.success("OTP verified successfully");
     }
