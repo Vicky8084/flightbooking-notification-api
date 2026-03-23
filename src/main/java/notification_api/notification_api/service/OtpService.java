@@ -33,11 +33,13 @@ public class OtpService {
     private static final int MAX_ATTEMPTS = 3;
 
     public ApiResponse generateAndSendOtp(OtpRequest request) {
+        log.info("Generating OTP for email: {}", request.getEmail());
+
         try {
             // Generate OTP
             String otp = RandomStringUtils.randomNumeric(otpLength);
 
-            // Store in Redis (or in-memory fallback)
+            // Store in Redis
             String otpKey = OTP_KEY_PREFIX + request.getEmail();
             redisTemplate.opsForValue().set(otpKey, otp, otpExpiryMinutes, TimeUnit.MINUTES);
 
@@ -64,6 +66,8 @@ public class OtpService {
     }
 
     public ApiResponse verifyOtp(OtpVerifyRequest request) {
+        log.info("Verifying OTP for email: {}", request.getEmail());
+
         String otpKey = OTP_KEY_PREFIX + request.getEmail();
         String attemptsKey = ATTEMPTS_KEY_PREFIX + request.getEmail();
 
@@ -72,6 +76,7 @@ public class OtpService {
         int attempts = attemptsStr != null ? Integer.parseInt(attemptsStr) : 0;
 
         if (attempts >= MAX_ATTEMPTS) {
+            log.warn("Max attempts exceeded for email: {}", request.getEmail());
             throw new CustomExceptions.OtpVerificationException(
                     "Maximum attempts exceeded. Please request a new OTP."
             );
@@ -81,6 +86,7 @@ public class OtpService {
         String storedOtp = redisTemplate.opsForValue().get(otpKey);
 
         if (storedOtp == null) {
+            log.warn("OTP expired for email: {}", request.getEmail());
             throw new CustomExceptions.OtpExpiredException(
                     "OTP has expired. Please request a new one."
             );
@@ -91,6 +97,7 @@ public class OtpService {
             attempts++;
             redisTemplate.opsForValue().set(attemptsKey, String.valueOf(attempts), 1, TimeUnit.HOURS);
 
+            log.warn("Invalid OTP for email: {}, attempts left: {}", request.getEmail(), MAX_ATTEMPTS - attempts);
             throw new CustomExceptions.InvalidOtpException(
                     "Invalid OTP. " + (MAX_ATTEMPTS - attempts) + " attempts left."
             );
@@ -106,6 +113,8 @@ public class OtpService {
     }
 
     public ApiResponse resendOtp(OtpRequest request) {
+        log.info("Resending OTP for email: {}", request.getEmail());
+
         // Delete old OTP
         String otpKey = OTP_KEY_PREFIX + request.getEmail();
         redisTemplate.delete(otpKey);
