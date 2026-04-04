@@ -13,6 +13,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -34,67 +35,159 @@ public class EmailService {
             String content;
 
             if (request.getTemplateName() != null && request.getTemplateData() != null) {
-                // Use template
                 content = templateService.processTemplate(
                         request.getTemplateName(),
                         request.getTemplateData()
                 );
             } else if (request.getType() == EmailRequest.EmailType.OTP) {
-                // Special handling for OTP
                 content = templateService.getOtpTemplate(
                         (String) request.getTemplateData().get("name"),
                         (String) request.getTemplateData().get("otp"),
                         otpExpiryMinutes
                 );
             } else {
-                // Plain text
                 content = request.getTextContent();
             }
 
             sendMimeMessage(request.getTo(), request.getSubject(), content);
 
-            log.info("Email sent successfully to: {}", request.getTo());
+            log.info("✅ Email sent successfully to: {}", request.getTo());
             return ApiResponse.success("Email sent successfully");
 
         } catch (Exception e) {
-            log.error("Failed to send email to: {}", request.getTo(), e);
+            log.error("❌ Failed to send email to: {}", request.getTo(), e);
             throw new CustomExceptions.EmailSendingException(
                     "Failed to send email: " + e.getMessage()
             );
         }
     }
 
-    // For Customer Welcome Email
     public ApiResponse sendWelcomeEmail(String to, String name) {
         EmailRequest request = new EmailRequest();
         request.setTo(to);
         request.setSubject("Welcome to AirNova! 🎉");
         request.setType(EmailRequest.EmailType.WELCOME);
-        request.setTemplateName("customer-welcome");  // ✅ Changed from "welcome"
+        request.setTemplateName("customer-welcome");
         request.setTemplateData(Map.of("name", name));
         return sendEmail(request);
     }
 
-    // For Airline Admin Welcome Email (with pending status)
     public ApiResponse sendAirlineWelcomeEmail(String to, Map<String, Object> airlineData) {
         EmailRequest request = new EmailRequest();
         request.setTo(to);
         request.setSubject("AirNova - Airline Registration Received");
         request.setType(EmailRequest.EmailType.AIRLINE_APPROVAL);
-        request.setTemplateName("airline-welcome");  // ✅ New template
+        request.setTemplateName("airline-welcome");
         request.setTemplateData(airlineData);
         return sendEmail(request);
     }
 
     public ApiResponse sendBookingConfirmation(String to, Map<String, Object> bookingData) {
-        EmailRequest request = new EmailRequest();
-        request.setTo(to);
-        request.setSubject("Booking Confirmed - PNR: " + bookingData.get("pnr"));
-        request.setType(EmailRequest.EmailType.BOOKING_CONFIRMATION);
-        request.setTemplateName("booking-confirmation");
-        request.setTemplateData(bookingData);
+        log.info("==========================================");
+        log.info("📧 Sending booking confirmation to: {}", to);
+        log.info("==========================================");
 
-        return sendEmail(request);
+        try {
+            // Log incoming data for debugging
+            log.info("📋 Booking Data Received:");
+            log.info("   PNR: {}", bookingData.get("pnr"));
+            log.info("   Flight: {}", bookingData.get("flightNumber"));
+            log.info("   Passengers: {}", bookingData.get("passengers"));
+
+            // Extract booking data
+            String pnr = (String) bookingData.get("pnr");
+            String flightNumber = (String) bookingData.get("flightNumber");
+            String airlineName = (String) bookingData.get("airlineName");
+
+            if (pnr == null) {
+                log.error("❌ PNR is null in bookingData!");
+                throw new CustomExceptions.EmailSendingException("PNR is missing from booking data");
+            }
+
+            // Route details
+            String sourceCode = (String) bookingData.get("sourceCode");
+            String sourceCity = (String) bookingData.get("sourceCity");
+            String destinationCode = (String) bookingData.get("destinationCode");
+            String destinationCity = (String) bookingData.get("destinationCity");
+            String departureTime = (String) bookingData.get("departureTime");
+            String arrivalTime = (String) bookingData.get("arrivalTime");
+            Integer duration = (Integer) bookingData.get("duration");
+
+            // Passenger details - ✅ LOG EACH PASSENGER
+            List<Map<String, Object>> passengers = (List<Map<String, Object>>) bookingData.get("passengers");
+
+            log.info("👥 Passenger Details:");
+            if (passengers != null && !passengers.isEmpty()) {
+                for (int i = 0; i < passengers.size(); i++) {
+                    Map<String, Object> p = passengers.get(i);
+                    log.info("   Passenger {}: {} - Email: {}, Phone: {}",
+                            i+1,
+                            p.get("fullName"),
+                            p.get("email"),
+                            p.get("phoneNumber"));
+                }
+            } else {
+                log.warn("⚠️ No passengers found in bookingData!");
+            }
+
+            // Fare details
+            String fareClass = (String) bookingData.get("fareClass");
+            Double totalAmount = (Double) bookingData.get("totalAmount");
+
+            // Baggage
+            Integer cabinBaggage = (Integer) bookingData.get("cabinBaggageKg");
+            Integer checkInBaggage = (Integer) bookingData.get("checkInBaggageKg");
+
+            if (cabinBaggage == null) cabinBaggage = 7;
+            if (checkInBaggage == null) checkInBaggage = 15;
+
+            // Create email content
+            String subject = "✅ Booking Confirmed! PNR: " + pnr + " - AirNova";
+
+            Map<String, Object> templateData = new HashMap<>();
+            templateData.put("pnr", pnr);
+            templateData.put("flightNumber", flightNumber);
+            templateData.put("airlineName", airlineName);
+            templateData.put("sourceCode", sourceCode != null ? sourceCode : "N/A");
+            templateData.put("sourceCity", sourceCity != null ? sourceCity : "N/A");
+            templateData.put("destinationCode", destinationCode != null ? destinationCode : "N/A");
+            templateData.put("destinationCity", destinationCity != null ? destinationCity : "N/A");
+            templateData.put("departureTime", departureTime != null ? departureTime : "N/A");
+            templateData.put("arrivalTime", arrivalTime != null ? arrivalTime : "N/A");
+            templateData.put("duration", duration != null ? duration : 0);
+            templateData.put("passengers", passengers != null ? passengers : List.of());
+            templateData.put("fareClass", fareClass != null ? fareClass : "Economy Standard");
+            templateData.put("totalAmount", totalAmount != null ? totalAmount : 0);
+            templateData.put("cabinBaggageKg", cabinBaggage);
+            templateData.put("checkInBaggageKg", checkInBaggage);
+
+            // ✅ ADD DEPARTURE DATE AND ARRIVAL DATE
+            if (departureTime != null && departureTime.length() >= 10) {
+                templateData.put("departureDate", departureTime.substring(0, 10));
+            } else {
+                templateData.put("departureDate", "N/A");
+            }
+
+            if (arrivalTime != null && arrivalTime.length() >= 10) {
+                templateData.put("arrivalDate", arrivalTime.substring(0, 10));
+            } else {
+                templateData.put("arrivalDate", "N/A");
+            }
+
+            String content = templateService.processTemplate("booking-confirmation-details", templateData);
+
+            log.info("📧 Sending email to: {}", to);
+            sendMimeMessage(to, subject, content);
+
+            log.info("✅ Booking confirmation email sent successfully to: {}", to);
+            return ApiResponse.success("Booking confirmation email sent to " + to);
+
+        } catch (Exception e) {
+            log.error("❌ Failed to send booking confirmation to: {}", to, e);
+            throw new CustomExceptions.EmailSendingException(
+                    "Failed to send booking confirmation: " + e.getMessage()
+            );
+        }
     }
 
     public ApiResponse sendBookingCancellation(String to, Map<String, Object> bookingData) {
@@ -104,7 +197,6 @@ public class EmailService {
         request.setType(EmailRequest.EmailType.BOOKING_CANCELLATION);
         request.setTemplateName("booking-cancellation");
         request.setTemplateData(bookingData);
-
         return sendEmail(request);
     }
 
@@ -115,7 +207,6 @@ public class EmailService {
         request.setType(EmailRequest.EmailType.FLIGHT_DELAY);
         request.setTemplateName("flight-delay");
         request.setTemplateData(delayData);
-
         return sendEmail(request);
     }
 
@@ -126,7 +217,6 @@ public class EmailService {
         request.setType(EmailRequest.EmailType.AIRLINE_APPROVAL);
         request.setTemplateName("airline-approval");
         request.setTemplateData(airlineData);
-
         return sendEmail(request);
     }
 
@@ -137,7 +227,6 @@ public class EmailService {
         request.setType(EmailRequest.EmailType.PASSWORD_RESET);
         request.setTemplateName("password-reset");
         request.setTemplateData(resetData);
-
         return sendEmail(request);
     }
 
@@ -150,24 +239,22 @@ public class EmailService {
                 "name", name,
                 "otp", otp
         ));
-
         return sendEmail(request);
     }
 
-    private void sendMimeMessage(String to, String subject, String htmlContent)
-            throws MessagingException {
+    private void sendMimeMessage(String to, String subject, String htmlContent) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
         helper.setFrom(fromEmail);
         helper.setTo(to);
         helper.setSubject(subject);
-        helper.setText(htmlContent, true); // true = isHtml
+        helper.setText(htmlContent, true);
 
         mailSender.send(message);
+        log.info("📨 MimeMessage sent to: {}", to);
     }
 
-    // Send pending notification to SYSTEM_ADMIN
     public ApiResponse sendAirlinePendingNotification(String to, Map<String, Object> airlineData, String approveUrl, String rejectUrl) {
         EmailRequest request = new EmailRequest();
         request.setTo(to);
@@ -175,7 +262,6 @@ public class EmailService {
         request.setType(EmailRequest.EmailType.AIRLINE_APPROVAL);
         request.setTemplateName("airline-pending-notification");
 
-        // Add URLs to template data
         Map<String, Object> templateData = new HashMap<>(airlineData);
         templateData.put("approveUrl", approveUrl);
         templateData.put("rejectUrl", rejectUrl);
@@ -184,7 +270,6 @@ public class EmailService {
         return sendEmail(request);
     }
 
-    // Send approval email to AIRLINE_ADMIN
     public ApiResponse sendAirlineApprovedEmail(String to, Map<String, Object> airlineData, String dashboardUrl) {
         EmailRequest request = new EmailRequest();
         request.setTo(to);
@@ -199,7 +284,6 @@ public class EmailService {
         return sendEmail(request);
     }
 
-    // Send rejection email to AIRLINE_ADMIN
     public ApiResponse sendAirlineRejectedEmail(String to, Map<String, Object> airlineData, String rejectionReason, String registerUrl) {
         EmailRequest request = new EmailRequest();
         request.setTo(to);

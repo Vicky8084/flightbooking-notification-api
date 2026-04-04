@@ -2,17 +2,21 @@ package notification_api.notification_api.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import notification_api.notification_api.dto.request.EmailRequest;
 import notification_api.notification_api.dto.response.ApiResponse;
 import notification_api.notification_api.service.EmailService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/notify/email")
 @RequiredArgsConstructor
+@Slf4j
 public class EmailController {
 
     private final EmailService emailService;
@@ -33,6 +37,8 @@ public class EmailController {
     public ResponseEntity<ApiResponse> sendBookingConfirmation(
             @RequestParam String to,
             @RequestBody Map<String, Object> bookingData) {
+        log.info("📧 Booking confirmation request received for: {}", to);
+        log.info("📧 Booking data: {}", bookingData);
         return ResponseEntity.ok(emailService.sendBookingConfirmation(to, bookingData));
     }
 
@@ -95,5 +101,41 @@ public class EmailController {
         String rejectionReason = (String) airlineData.get("rejectionReason");
         String registerUrl = (String) airlineData.get("registerUrl");
         return ResponseEntity.ok(emailService.sendAirlineRejectedEmail(to, airlineData, rejectionReason, registerUrl));
+    }
+
+    @PostMapping("/booking-confirmation-multiple")
+    public ResponseEntity<Map<String, Object>> sendBookingConfirmationToMultiple(
+            @RequestBody Map<String, Object> request) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+            List<String> passengerEmails = (List<String>) request.get("passengerEmails");
+            Map<String, Object> bookingData = (Map<String, Object>) request.get("bookingData");
+
+            int successCount = 0;
+            int failCount = 0;
+
+            for (String email : passengerEmails) {
+                try {
+                    emailService.sendBookingConfirmation(email, bookingData);
+                    successCount++;
+                } catch (Exception e) {
+                    failCount++;
+                    System.err.println("Failed to send email to: " + email + " - " + e.getMessage());
+                }
+            }
+
+            response.put("success", true);
+            response.put("message", "Emails sent to " + successCount + " passengers");
+            response.put("successCount", successCount);
+            response.put("failCount", failCount);
+
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Failed to send emails: " + e.getMessage());
+        }
+
+        return ResponseEntity.ok(response);
     }
 }
