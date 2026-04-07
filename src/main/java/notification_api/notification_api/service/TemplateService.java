@@ -29,11 +29,11 @@ public class TemplateService {
     }
 
     public String getWelcomeTemplate(String name) {
-        return processTemplate("welcome", Map.of("name", name));
+        return processTemplate("customer-welcome", Map.of("name", name));
     }
 
     public String getBookingConfirmationTemplate(Map<String, Object> data) {
-        return processTemplate("booking-confirmation", data);
+        return processTemplate("booking-confirmation-details", data);
     }
 
     public String getBookingCancellationTemplate(Map<String, Object> data) {

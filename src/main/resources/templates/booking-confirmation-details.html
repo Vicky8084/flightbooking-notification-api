@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Booking Confirmed - AirNova</title>
     <style>
         * {
@@ -14,10 +14,12 @@
         body {
             background-color: #f4f6f9;
             line-height: 1.6;
+            padding: 10px;
         }
         .email-container {
-            max-width: 700px;
-            margin: 20px auto;
+            max-width: 750px;
+            width: 100%;
+            margin: 0 auto;
             background: #ffffff;
             border-radius: 20px;
             overflow: hidden;
@@ -50,6 +52,7 @@
             font-weight: 800;
             color: white;
             letter-spacing: 2px;
+            word-break: break-word;
         }
         .content {
             padding: 30px;
@@ -66,63 +69,130 @@
             margin: 20px 0;
             border-left: 4px solid #28a745;
         }
-        .route {
+        .connecting-badge {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .segment-item {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        .segment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .segment-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: #ff9800;
+        }
+        .segment-airline {
+            font-weight: 700;
+            color: #28a745;
+        }
+        .segment-flight {
+            font-size: 12px;
+            color: #666;
+        }
+        .segment-route {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin: 12px 0;
             flex-wrap: wrap;
-            gap: 15px;
+            gap: 10px;
         }
-        .airport {
+        .segment-point {
             text-align: center;
             flex: 1;
+            min-width: 100px;
         }
-        .airport-code {
-            font-size: 28px;
-            font-weight: 800;
-            color: #28a745;
-        }
-        .airport-city {
-            font-size: 14px;
-            color: #666;
-        }
-        .flight-line {
-            flex: 2;
-            text-align: center;
-            color: #28a745;
-            font-size: 20px;
-        }
-        .time-details {
-            display: flex;
-            justify-content: space-between;
-            margin: 15px 0;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-        .time-block {
-            text-align: center;
-            flex: 1;
-        }
-        .time {
-            font-size: 18px;
+        .segment-time {
+            font-size: 16px;
             font-weight: 700;
             color: #333;
         }
-        .date {
+        .segment-date {
+            font-size: 10px;
+            color: #888;
+        }
+        .segment-airport-code {
+            font-size: 14px;
+            font-weight: 700;
+            color: #28a745;
+        }
+        .segment-airport-city {
+            font-size: 11px;
+            color: #666;
+        }
+        .segment-duration {
+            text-align: center;
+            flex: 0.5;
+            min-width: 70px;
             font-size: 12px;
             color: #888;
+        }
+        .layover-info {
+            background: #fff3cd;
+            border-left: 3px solid #ffc107;
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #856404;
+        }
+        .total-journey {
+            background: #e8f5e9;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .total-item {
+            text-align: center;
+            flex: 1;
+            min-width: 90px;
+        }
+        .total-label {
+            font-size: 10px;
+            color: #666;
+        }
+        .total-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #28a745;
         }
         .passenger-table {
             width: 100%;
             border-collapse: collapse;
             margin: 15px 0;
+            display: block;
+            overflow-x: auto;
         }
         .passenger-table th,
         .passenger-table td {
             padding: 12px;
             text-align: left;
             border-bottom: 1px solid #e0e0e0;
+            white-space: nowrap;
         }
         .passenger-table th {
             background: #f5f5f5;
@@ -139,6 +209,8 @@
             display: flex;
             justify-content: space-between;
             padding: 8px 0;
+            flex-wrap: wrap;
+            gap: 10px;
         }
         .total-price {
             font-size: 20px;
@@ -170,19 +242,111 @@
             padding: 10px 25px;
             border-radius: 25px;
             margin-top: 20px;
+            word-break: keep-all;
         }
-        @media only screen and (max-width: 480px) {
-            .route {
+
+        /* ========== RESPONSIVE STYLES ========== */
+        @media only screen and (max-width: 600px) {
+            body {
+                padding: 0;
+                background-color: #f4f6f9;
+            }
+            .email-container {
+                border-radius: 0;
+                margin: 0;
+            }
+            .header {
+                padding: 20px 15px;
+            }
+            .logo {
+                font-size: 28px;
+            }
+            .pnr-number {
+                font-size: 22px;
+            }
+            .content {
+                padding: 20px 15px;
+            }
+            .greeting {
+                font-size: 16px;
+            }
+            .flight-card {
+                padding: 15px;
+            }
+            .segment-route {
                 flex-direction: column;
             }
-            .flight-line {
+            .segment-point {
+                width: 100%;
+                min-width: unset;
+            }
+            .segment-duration {
                 transform: rotate(90deg);
+                margin: 10px auto;
+                width: 30px;
             }
-            .time-details {
+            .segment-header {
                 flex-direction: column;
+                align-items: flex-start;
+            }
+            .total-journey {
+                flex-direction: column;
+            }
+            .total-item {
+                text-align: left;
+                padding-left: 10px;
             }
             .passenger-table {
                 font-size: 12px;
+            }
+            .passenger-table th,
+            .passenger-table td {
+                padding: 8px 6px;
+                white-space: normal;
+                word-break: break-word;
+            }
+            .price-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+            .total-price {
+                font-size: 18px;
+            }
+            .btn {
+                display: block;
+                text-align: center;
+                width: 100%;
+            }
+            .layover-info {
+                font-size: 11px;
+            }
+        }
+
+        /* ========== TABLET STYLES ========== */
+        @media only screen and (min-width: 601px) and (max-width: 900px) {
+            .email-container {
+                max-width: 90%;
+                margin: 20px auto;
+            }
+            .content {
+                padding: 25px;
+            }
+            .segment-point {
+                min-width: 80px;
+            }
+            .segment-duration {
+                min-width: 60px;
+            }
+            .passenger-table th,
+            .passenger-table td {
+                padding: 10px 8px;
+            }
+        }
+
+        /* ========== DESKTOP/LAPTOP (default) ========== */
+        @media only screen and (min-width: 901px) {
+            .email-container {
+                max-width: 750px;
             }
         }
     </style>
@@ -206,36 +370,87 @@
             Your booking is confirmed. Please find your ticket details below.
         </p>
 
-        <!-- Flight Details -->
-        <div class="flight-card">
-            <h3 style="color: #28a745; margin-bottom: 15px;">✈️ Flight Details</h3>
-            <div class="route">
-                <div class="airport">
-                    <div class="airport-code" th:text="${sourceCode}">DEL</div>
-                    <div class="airport-city" th:text="${sourceCity}">New Delhi</div>
+        <!-- Check if connecting flight -->
+        <div th:if="${isConnectingFlight == true}">
+            <div class="flight-card">
+                <div class="connecting-badge">✈️ CONNECTING FLIGHT (Multiple Segments)</div>
+
+                <!-- Loop through each segment -->
+                <div th:each="segment, iterStat : ${segments}" class="segment-item">
+                    <div class="segment-header">
+                        <span class="segment-number">SEGMENT <span th:text="${iterStat.index + 1}">1</span> OF <span th:text="${segments.size()}">2</span></span>
+                        <span class="segment-airline" th:text="${segment.airlineName}">Air India</span>
+                        <span class="segment-flight">Flight <span th:text="${segment.flightNumber}">AI-101</span></span>
+                    </div>
+
+                    <div class="segment-route">
+                        <div class="segment-point">
+                            <div class="segment-time" th:text="${segment.departureTime}">10:30 AM</div>
+                            <div class="segment-date" th:text="${segment.departureDate}">15 Mar 2025</div>
+                            <div class="segment-airport-code" th:text="${segment.sourceCode}">DEL</div>
+                            <div class="segment-airport-city" th:text="${segment.sourceCity}">New Delhi</div>
+                        </div>
+                        <div class="segment-duration">
+                            <i class="fas fa-plane"></i>
+                            <div th:text="${segment.duration} + ' min'">120 min</div>
+                        </div>
+                        <div class="segment-point">
+                            <div class="segment-time" th:text="${segment.arrivalTime}">12:30 PM</div>
+                            <div class="segment-date" th:text="${segment.arrivalDate}">15 Mar 2025</div>
+                            <div class="segment-airport-code" th:text="${segment.destinationCode}">BOM</div>
+                            <div class="segment-airport-city" th:text="${segment.destinationCity}">Mumbai</div>
+                        </div>
+                    </div>
                 </div>
-                <div class="flight-line">
-                    <span th:text="${flightNumber}">AI-101</span><br>
-                    <span th:text="${airlineName}">Air India</span>
+
+                <!-- Layover info between segments -->
+                <div th:each="layover, iterStat : ${layovers}" class="layover-info">
+                    <strong>🔄 Layover at <span th:text="${layover.airportCode}">BOM</span> (<span th:text="${layover.airportCity}">Mumbai</span>)</strong><br>
+                    Duration: <span th:text="${layover.duration}">120</span> minutes
                 </div>
-                <div class="airport">
-                    <div class="airport-code" th:text="${destinationCode}">BOM</div>
-                    <div class="airport-city" th:text="${destinationCity}">Mumbai</div>
+
+                <!-- Total journey summary -->
+                <div class="total-journey">
+                    <div class="total-item">
+                        <div class="total-label">Total Journey Time</div>
+                        <div class="total-value" th:text="${totalDuration} + ' min'">240 min</div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label">Total Layover Time</div>
+                        <div class="total-value" th:text="${totalLayover} + ' min'">120 min</div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label">Number of Stops</div>
+                        <div class="total-value" th:text="${numberOfStops}">1</div>
+                    </div>
                 </div>
             </div>
+        </div>
 
-            <div class="time-details">
-                <div class="time-block">
-                    <div class="time" th:text="${departureTime}">10:30 AM</div>
-                    <div class="date">Departure</div>
+        <!-- Direct flight - simple display -->
+        <div th:unless="${isConnectingFlight == true}">
+            <div class="flight-card">
+                <h3 style="color: #28a745; margin-bottom: 15px;">✈️ Flight Details</h3>
+                <div class="segment-route" style="justify-content: space-between;">
+                    <div class="segment-point">
+                        <div class="segment-time" th:text="${departureTime}">10:30 AM</div>
+                        <div class="segment-date" th:text="${departureDate}">15 Mar 2025</div>
+                        <div class="segment-airport-code" th:text="${sourceCode}">DEL</div>
+                        <div class="segment-airport-city" th:text="${sourceCity}">New Delhi</div>
+                    </div>
+                    <div class="segment-duration">
+                        <i class="fas fa-plane"></i>
+                        <div th:text="${duration} + ' min'">120 min</div>
+                    </div>
+                    <div class="segment-point">
+                        <div class="segment-time" th:text="${arrivalTime}">12:30 PM</div>
+                        <div class="segment-date" th:text="${arrivalDate}">15 Mar 2025</div>
+                        <div class="segment-airport-code" th:text="${destinationCode}">BOM</div>
+                        <div class="segment-airport-city" th:text="${destinationCity}">Mumbai</div>
+                    </div>
                 </div>
-                <div class="time-block">
-                    <div class="time" th:text="${duration}">120</div>
-                    <div class="date">Duration (minutes)</div>
-                </div>
-                <div class="time-block">
-                    <div class="time" th:text="${arrivalTime}">12:30 PM</div>
-                    <div class="date">Arrival</div>
+                <div style="margin-top: 15px; text-align: center;">
+                    <span style="background: #e8f5e9; padding: 5px 12px; border-radius: 20px; font-size: 12px;">Non-stop Flight</span>
                 </div>
             </div>
         </div>
@@ -244,18 +459,14 @@
         <h3 style="color: #28a745; margin: 20px 0 10px;">👥 Passenger Details</h3>
         <table class="passenger-table">
             <thead>
-            <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Age</th>
-                <th>Seat Number</th>
-            </tr>
+            <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Seat Number</th></tr>
             </thead>
             <tbody>
             <tr th:each="passenger, iterStat : ${passengers}">
                 <td th:text="${iterStat.count}">1</td>
                 <td th:text="${passenger.fullName}">John Doe</td>
-                <td th:text="${passenger.age}">25</td>
+                <td th:text="${passenger.email}">john@example.com</td>
+                <td th:text="${passenger.phoneNumber}">+91 9876543210</td>
                 <td th:text="${passenger.seatNumber}">12A</td>
             </tr>
             </tbody>
@@ -264,14 +475,8 @@
         <!-- Fare Details -->
         <div class="price-summary">
             <h3 style="color: #28a745; margin-bottom: 10px;">💰 Fare Summary</h3>
-            <div class="price-row">
-                <span>Fare Class:</span>
-                <span><strong th:text="${fareClass}">Economy Standard</strong></span>
-            </div>
-            <div class="price-row total-price">
-                <span>Total Amount Paid:</span>
-                <span>₹<span th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 2, 'POINT')}">0</span></span>
-            </div>
+            <div class="price-row"><span>Fare Class:</span><span><strong th:text="${fareClass}">Economy Standard</strong></span></div>
+            <div class="price-row total-price"><span>Total Amount Paid:</span><span>₹<span th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 2, 'POINT')}">0</span></span></div>
         </div>
 
         <!-- Baggage Information -->
@@ -288,7 +493,7 @@
                 <li>Please carry a valid ID proof (Aadhar, Passport, or Driver's License)</li>
                 <li>Reporting time: 2 hours before departure for domestic, 3 hours for international</li>
                 <li>Web check-in opens 48 hours before departure</li>
-                <li>For assistance, contact our support team at support@airnova.com</li>
+                <li th:if="${isConnectingFlight == true}">⚠️ For connecting flights, please ensure sufficient time between connections</li>
             </ul>
         </div>
 

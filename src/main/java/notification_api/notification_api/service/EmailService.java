@@ -1,6 +1,5 @@
 package notification_api.notification_api.service;
 
-import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -82,101 +81,27 @@ public class EmailService {
         return sendEmail(request);
     }
 
+    // ✅ FIXED: Main booking confirmation method
     public ApiResponse sendBookingConfirmation(String to, Map<String, Object> bookingData) {
         log.info("==========================================");
         log.info("📧 Sending booking confirmation to: {}", to);
         log.info("==========================================");
 
         try {
-            // Log incoming data for debugging
-            log.info("📋 Booking Data Received:");
-            log.info("   PNR: {}", bookingData.get("pnr"));
-            log.info("   Flight: {}", bookingData.get("flightNumber"));
-            log.info("   Passengers: {}", bookingData.get("passengers"));
-
-            // Extract booking data
             String pnr = (String) bookingData.get("pnr");
             String flightNumber = (String) bookingData.get("flightNumber");
-            String airlineName = (String) bookingData.get("airlineName");
 
             if (pnr == null) {
                 log.error("❌ PNR is null in bookingData!");
+                log.error("📋 Booking data keys: {}", bookingData.keySet());
                 throw new CustomExceptions.EmailSendingException("PNR is missing from booking data");
             }
 
-            // Route details
-            String sourceCode = (String) bookingData.get("sourceCode");
-            String sourceCity = (String) bookingData.get("sourceCity");
-            String destinationCode = (String) bookingData.get("destinationCode");
-            String destinationCity = (String) bookingData.get("destinationCity");
-            String departureTime = (String) bookingData.get("departureTime");
-            String arrivalTime = (String) bookingData.get("arrivalTime");
-            Integer duration = (Integer) bookingData.get("duration");
-
-            // Passenger details - ✅ LOG EACH PASSENGER
-            List<Map<String, Object>> passengers = (List<Map<String, Object>>) bookingData.get("passengers");
-
-            log.info("👥 Passenger Details:");
-            if (passengers != null && !passengers.isEmpty()) {
-                for (int i = 0; i < passengers.size(); i++) {
-                    Map<String, Object> p = passengers.get(i);
-                    log.info("   Passenger {}: {} - Email: {}, Phone: {}",
-                            i+1,
-                            p.get("fullName"),
-                            p.get("email"),
-                            p.get("phoneNumber"));
-                }
-            } else {
-                log.warn("⚠️ No passengers found in bookingData!");
-            }
-
-            // Fare details
-            String fareClass = (String) bookingData.get("fareClass");
-            Double totalAmount = (Double) bookingData.get("totalAmount");
-
-            // Baggage
-            Integer cabinBaggage = (Integer) bookingData.get("cabinBaggageKg");
-            Integer checkInBaggage = (Integer) bookingData.get("checkInBaggageKg");
-
-            if (cabinBaggage == null) cabinBaggage = 7;
-            if (checkInBaggage == null) checkInBaggage = 15;
-
-            // Create email content
             String subject = "✅ Booking Confirmed! PNR: " + pnr + " - AirNova";
 
-            Map<String, Object> templateData = new HashMap<>();
-            templateData.put("pnr", pnr);
-            templateData.put("flightNumber", flightNumber);
-            templateData.put("airlineName", airlineName);
-            templateData.put("sourceCode", sourceCode != null ? sourceCode : "N/A");
-            templateData.put("sourceCity", sourceCity != null ? sourceCity : "N/A");
-            templateData.put("destinationCode", destinationCode != null ? destinationCode : "N/A");
-            templateData.put("destinationCity", destinationCity != null ? destinationCity : "N/A");
-            templateData.put("departureTime", departureTime != null ? departureTime : "N/A");
-            templateData.put("arrivalTime", arrivalTime != null ? arrivalTime : "N/A");
-            templateData.put("duration", duration != null ? duration : 0);
-            templateData.put("passengers", passengers != null ? passengers : List.of());
-            templateData.put("fareClass", fareClass != null ? fareClass : "Economy Standard");
-            templateData.put("totalAmount", totalAmount != null ? totalAmount : 0);
-            templateData.put("cabinBaggageKg", cabinBaggage);
-            templateData.put("checkInBaggageKg", checkInBaggage);
+            // Use the detailed template
+            String content = templateService.processTemplate("booking-confirmation-details", bookingData);
 
-            // ✅ ADD DEPARTURE DATE AND ARRIVAL DATE
-            if (departureTime != null && departureTime.length() >= 10) {
-                templateData.put("departureDate", departureTime.substring(0, 10));
-            } else {
-                templateData.put("departureDate", "N/A");
-            }
-
-            if (arrivalTime != null && arrivalTime.length() >= 10) {
-                templateData.put("arrivalDate", arrivalTime.substring(0, 10));
-            } else {
-                templateData.put("arrivalDate", "N/A");
-            }
-
-            String content = templateService.processTemplate("booking-confirmation-details", templateData);
-
-            log.info("📧 Sending email to: {}", to);
             sendMimeMessage(to, subject, content);
 
             log.info("✅ Booking confirmation email sent successfully to: {}", to);
@@ -242,7 +167,7 @@ public class EmailService {
         return sendEmail(request);
     }
 
-    private void sendMimeMessage(String to, String subject, String htmlContent) throws MessagingException {
+    private void sendMimeMessage(String to, String subject, String htmlContent) throws jakarta.mail.MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
