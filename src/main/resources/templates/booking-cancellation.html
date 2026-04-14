@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Cancelled - AirNova</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            padding: 30px 25px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 36px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 2px;
+        }
+        .pnr-box {
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 15px;
+        }
+        .pnr-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 2px;
+            word-break: break-word;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .cancel-card {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            color: #721c24;
+        }
+        .flight-card {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid #e0e0e0;
+        }
+        .refund-card {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .price-summary {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+        .total-price {
+            font-size: 18px;
+            font-weight: 800;
+            color: #dc3545;
+            border-top: 2px solid #ddd;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+        .footer {
+            text-align: center;
+            padding: 25px;
+            background: #f8f9fa;
+            color: #888;
+            font-size: 13px;
+        }
+        .btn {
+            display: inline-block;
+            background: #dc3545;
+            color: white;
+            text-decoration: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            margin-top: 20px;
+        }
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                border-radius: 0;
+            }
+            .content {
+                padding: 20px;
+            }
+            .pnr-number {
+                font-size: 22px;
+            }
+            .price-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <div class="header">
+        <div class="logo">✈️ AirNova</div>
+        <div class="pnr-box">
+            <div style="font-size: 12px; color: rgba(255,255,255,0.8);">BOOKING REFERENCE (PNR)</div>
+            <div class="pnr-number" th:text="${pnr}">ABC123</div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="greeting">
+            Hello <strong th:text="${userName}">Passenger</strong>, 👋
+        </div>
+
+        <div class="cancel-card">
+            <strong>❌ Your booking has been cancelled</strong><br>
+            Cancellation Time: <span th:text="${cancellationTime}">N/A</span><br>
+            Reason: <span th:text="${cancellationReason}">No reason provided</span>
+        </div>
+
+        <div class="flight-card">
+            <h3 style="color: #dc3545; margin-bottom: 15px;">✈️ Cancelled Flight Details</h3>
+            <div class="price-row"><strong>Flight Number:</strong> <span th:text="${flightNumber}">N/A</span></div>
+            <div class="price-row"><strong>Airline:</strong> <span th:text="${airlineName}">Airline</span></div>
+            <div class="price-row"><strong>Route:</strong> <span th:text="${sourceCode} + ' → ' + ${destinationCode}">N/A → N/A</span></div>
+            <div class="price-row"><strong>Departure:</strong> <span th:text="${departureTime}">N/A</span></div>
+        </div>
+
+        <div class="refund-card">
+            <strong>💰 Refund Information</strong><br>
+            Total Amount Paid: ₹<span th:text="${totalAmount}">0</span><br>
+            Cancellation Fee: ₹<span th:text="${cancellationFee}">0</span><br>
+            <strong>Refund Amount: ₹<span th:text="${refundAmount}">0</span></strong>
+        </div>
+
+        <div class="price-summary">
+            <div class="price-row total-price">
+                <span>Amount Refunded to your account</span>
+                <span>₹<span th:text="${refundAmount}">0</span></span>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="http://localhost:8081/user-dashboard" class="btn">View My Bookings →</a>
+        </div>
+
+        <p style="color: #666; font-size: 14px; text-align: center; margin-top: 20px;">
+            Refund will be credited within 5-7 business days to your original payment method.
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>✈️ AirNova - Fly Beyond Dreams</p>
+        <p>© 2025 AirNova. All rights reserved.</p>
+        <p>For queries, contact us at support@airnova.com</p>
+    </div>
+</div>
+</body>
+</html>
