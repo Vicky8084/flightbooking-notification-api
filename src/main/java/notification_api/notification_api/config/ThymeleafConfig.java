@@ -23,6 +23,7 @@ public class ThymeleafConfig {
         return resolver;
     }
 
+
     @Bean
     public SpringTemplateEngine templateEngine() {
         SpringTemplateEngine engine = new SpringTemplateEngine();
